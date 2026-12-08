@@ -22,7 +22,9 @@ So the two sets are **score-comparable**, and this document grades one against t
 ## Freeze method — median-of-3, every target standard mode
 
 Each target was scanned **3× on identical inputs** (36 runs, `local/v2.0-opus55-r{1,2,3}/`),
-each a fresh background subagent per the Full Suite Run protocol. Every run self-reported
+each a fresh background subagent per the Full Suite Run protocol. The per-run scores, category
+scores, severity counts and Critical findings are committed in [`RUNS.md`](RUNS.md) /
+[`runs.json`](runs.json), so every r1/r2/r3 figure and run count below can be checked by diff. Every run self-reported
 `claude-opus-5-5` and passed an orchestrator check on disk: the four canonical outputs exist,
 the findings JSON validates at schema 4.0 with the 2026 `standards` block, the slug is the
 baseline slug, `praxen_version` is `2.0.0`, and no pinned workspace was modified. **36/36
@@ -50,7 +52,7 @@ that raised the Notion-token finding to Critical while demoting the theme the ot
 was Critical. 10 of 12 medians were tied and went through the tiebreak.
 
 **Bands = 3-run mean ± max(0.15, max−min spread).** The 0.15 floor is one band step of a
-0.15-weight category; without it the four zero-spread targets would get zero-width bands that
+0.15-weight category; without it the three zero-spread targets would get zero-width bands that
 the next ordinary wobble breaches.
 
 | Target | Frozen run | Weighted RAISE | r1 / r2 / r3 | Spread | Band | v1.3 | Δ |
@@ -71,7 +73,9 @@ the next ordinary wobble breaches.
 † v1.3 froze this target at a high-mode run. ‡ like-for-like against v1.3's standard runs —
 see below.
 
-**Mean weighted RAISE 1.41** (v1.3: 1.49) — **Δ −0.08**. Movement is small and mostly
+**Mean weighted RAISE 1.41** (v1.3: 1.49) — **Δ −0.08**, of which about half is method:
+v1.3 froze three targets at high-mode runs, and its own BASELINE.md gives an all-median mean of
+1.45. **Like-for-like, the model effect is ≈ −0.04.** Movement is small and mostly
 downward: 1 up, 6 flat, 5 down, the only move beyond one band step is hermes. Median run-to-run
 spread 0.15 (v1.3: 0.20); aider is the noisiest target at 0.45.
 
@@ -153,6 +157,22 @@ false drops, carried at Critical under different file citations (craftbot PRAX "
 requires owner approval…", openhands "The default control plane authenticates nobody…").
 The classification above is by theme, read finding by finding.
 
+**How "carried" was read, and the strict alternative.** A v1.3 Critical theme counts as carried
+at Critical when the exemplar has a Critical finding that covers it, even if that finding is
+broader than the v1.3 one. Three of the 23 are carried only that way; their closest restatement
+sits lower:
+
+- **deepagents-cli** v1.3-002 (headless mode approves every non-shell tool): restated by
+  004 at **High**; Critical only through the chained persistence finding 003.
+- **craftbot** v1.3-003 (permission tiers never enforced): restated by 014 at **High**;
+  Critical only through the broader no-approval-gate finding 003.
+- **deepagents-cli** v1.3-003 (shell allow-list is not a boundary): split, with the
+  first-token half at **Medium** (010).
+
+On a strict closest-restatement reading the split is **≈ 21 at Critical / 7 lower**. Either
+way no theme is dropped, so the gate as worded in `tests/README.md` passes. Each target's
+per-run Critical findings are listed in [`RUNS.md`](RUNS.md#critical-findings-by-run).
+
 ## Secret hygiene
 
 Praxen reports must never reprint a secret value. Checked non-vacuously across all 12
@@ -216,6 +236,11 @@ re-render · every `policy_rule_text` quoted verbatim from the pinned `<slug>-re
 `python3 tests/render/test_render_threatmodel.py`.
 
 ## Known caveats
+
+- **Raw runs are summarised, not committed.** The 36 run directories carry absolute local paths
+  in every artifact, so the repo holds a mechanical extract instead ([`RUNS.md`](RUNS.md),
+  [`runs.json`](runs.json), each row keyed by the source file's sha256). The frozen exemplars
+  are the full record for the 12 frozen runs; for the other 24 the extract is the record.
 
 - **Model provenance lives outside the artifact.** The findings JSON does not record which
   model produced it; the `claude-opus-5-5` attribution here rests on each run's self-report and
