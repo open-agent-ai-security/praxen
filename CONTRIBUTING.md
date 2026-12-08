@@ -190,7 +190,7 @@ exception is legacy installs added from this repo's own marketplace mirror
    CI: the `claude` CLI is not run in GitHub Actions, so this stays a
    maintainer-run check, and the manifest schema is otherwise ungated.)
    - **Primary — the script:** `scripts/release/plugin-smoke.sh` (run after the
-     tag is pushed). It runs both real **Claude Code** journeys against throwaway
+     payload PR merges). It runs both real **Claude Code** journeys against throwaway
      scratch `$CLAUDE_CONFIG_DIR`s — a **clean install** from the GitHub
      marketplace and an **upgrade** from the prior tag — and asserts the
      resulting version, never touching your live install. Target/prior
