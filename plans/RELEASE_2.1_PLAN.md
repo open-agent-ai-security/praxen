@@ -47,6 +47,8 @@
 > gates and 1.3 now ends in a **`v1.3-opus5`** re-freeze, taking a batch of this
 > plan's pre-freeze items with it (struck below, per `RELEASE_1.3_PLAN.md`).
 > **This release therefore grades `v2.1-opus5` vs `v1.3-opus5`.**
+> *(Superseded 2026-12: 2.0 re-froze the reference set as **`v2.0-opus55`** on Opus 5.5
+> (#271), so 2.1 now grades against `v2.0-opus55`.)*
 >
 > **`v1.2.0` shipped 2026-08-03; `v1.2.1` shipped 2026-08-10** (score-inert, per
 > `RELEASE_1.2.1_PLAN.md` — now STATUS: SHIPPED). 1.2.1 absorbed the docs/CI tail
