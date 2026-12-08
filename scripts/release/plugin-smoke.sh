@@ -20,8 +20,8 @@
 #
 # Journeys:
 #   1. Clean install — add the GitHub marketplace + install; assert TARGET.
-#      Exercises the REAL published state (marketplace serves main@HEAD), so run
-#      this AFTER the dev→main promotion and the v<TARGET> tag are pushed.
+#      Exercises the REAL published state (the catalog's vendored praxen/
+#      payload), so run this AFTER the payload PR in the plugins repo merges.
 #   2. Upgrade       — seed PRIOR_TAG via a local git worktree, install it, then
 #      `marketplace update` + `plugin update`; assert it moves to TARGET.
 #
@@ -31,7 +31,7 @@ set -euo pipefail
 
 MARKET="open-agent-ai-security"        # marketplace name (canonical index and in-repo mirror agree)
 PLUGIN="praxen@${MARKET}"
-REPO_SLUG="open-agent-ai-security/plugins"   # canonical community index; its praxen entry pins this repo's main.
+REPO_SLUG="open-agent-ai-security/plugins"   # canonical community index; serves a vendored praxen/ payload.
                                              # Journey 2's local-worktree add exercises the in-repo mirror path.
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"

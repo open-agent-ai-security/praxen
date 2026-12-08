@@ -9,11 +9,9 @@ All notable changes to Praxen will be recorded here. Format roughly follows [Kee
 
 ---
 
-## [2.0.0] — unreleased
+## [2.0.0] — 2026-12-08
 
 **A threat model with receipts, and reports that say which standards they were scored against.** The first new product surface since 1.0, plus the provenance fix that surface made unavoidable. Ships a **findings-schema major (`4.0`)** and a **threat-model graph contract bump (v1.5)**. **No skill change moves a score.** What changes is the reference model: the suite is re-frozen as **`v2.0-opus55`** on Claude Opus 5.5 (see *Baseline* below), which becomes the comparison point for 2.1. The archived `v1.3-opus5` set was re-serialised to schema 4.0, not re-measured — every `weighted_overall` and severity count in it is byte-identical to its freeze (see `tests/baselines/v1.3-opus5/BASELINE.md`).
-
-> Replace *unreleased* with the release date on the promotion branch, before `dev → main`. This is manual: `scripts/release/bump_version.py` does not edit the CHANGELOG.
 
 ### Threat modeling — the new surface
 - **An evidence-derived threat model**: data-flow graph with trust boundaries, STRIDE×OWASP threat enumeration (`confirmed` / `potential` / `partial` / `mitigated`), remit-rule overlay and attack paths, where every node, edge, boundary and threat cites `file:line`. Derived from the workspace, not drawn by hand or prompted from a description.
