@@ -45,7 +45,7 @@ suite, plus a dedicated 12-run study on the two most variable targets.
 
 ## Following up with the LLM
 
-Because synthesis is an LLM step, you can interrogate and revise it in conversation — ask the agent to explain a score, re-examine a finding against its evidence, or re-evaluate a category, and it re-emits the findings JSON. That workflow (and why you revise the manifest/JSON rather than the HTML) is covered in [Challenging and Revising Findings](challenging-findings.md).
+Because synthesis is an LLM step, you can interrogate it in conversation — ask the agent to explain a score, re-examine a finding against its evidence, or re-evaluate a category. When you still disagree with what you find, [Challenging and Revising Findings](challenging-findings.md) covers the structured paths: add evidence and re-run, tighten the remit, or accept the risk on the record.
 
 The move specific to *variability*: **re-run the whole analysis** and see whether a borderline result reproduces. If it holds, it's real; if it swings, the target is judgment-sensitive (above) and worth characterising over several runs — see below.
 
@@ -121,7 +121,7 @@ Use it to compare a re-scan against last month's scan of the same agent (what
 actually changed?), or two same-day runs (how much is wobble?). It is a
 mechanical join, not a judgment: two findings it calls "the same" may still
 differ in severity or score, and that difference is exactly what you want to
-read by hand. Requires schema-3.0 JSON (Praxen 1.2+) on both sides.
+read by hand. Requires schema-3.0 or later JSON (Praxen 1.2+) on both sides.
 
 Two limits worth knowing. Its join threshold **under-matches rewordings**, so treat
 anything it reports as unique as a candidate to verify by hand, not a fact. And on a

@@ -8,7 +8,9 @@ https://github.com/open-agent-ai-security/plugins; this repo keeps an in-repo
 mirror so installs added from the legacy path (open-agent-ai-security/praxen)
 keep updating. The two files may differ in exactly four places:
 
-  - the praxen entry's ``source`` ("./" here vs a pinned git URL there);
+  - the praxen entry's ``source`` ("./" here vs the vendored "./praxen"
+    payload directory there — since 2.0.0 the catalog serves a reviewed copy
+    of each release rather than cloning this repo's main);
   - the praxen entry's ``version`` (required here by build.sh's version guard;
     absent there, where each plugin repo's plugin.json is the version
     authority);
@@ -44,11 +46,11 @@ CANONICAL_URL = (
 MIRROR_PATH = Path(__file__).resolve().parents[2] / ".claude-plugin" / "marketplace.json"
 # The one canonical field exempted from mirror comparison is also the most
 # security-relevant one for this repo's own plugin — pin it explicitly.
-EXPECTED_CANONICAL_PRAXEN_SOURCE = {
-    "source": "url",
-    "url": "https://github.com/open-agent-ai-security/praxen.git",
-    "ref": "main",
-}
+# Since 2.0.0 the catalog vendors praxen (a payload staged by
+# scripts/release/stage_plugin_payload.sh and reviewed as a diff in the
+# plugins repo) instead of cloning this repo's main. Anything else — notably
+# a revert to a git source — is drift.
+EXPECTED_CANONICAL_PRAXEN_SOURCE = "./praxen"
 
 
 def load_canonical(ref: str, attempts: int = 3, backoff: float = 2.0):
@@ -97,7 +99,7 @@ def normalized(name: str, entry: dict, is_mirror: bool) -> dict:
     """Strip exactly the documented mirror exemptions before comparing."""
     e = dict(entry)
     if name == "praxen":
-        e.pop("source", None)  # './' here vs pinned git URL there — by design
+        e.pop("source", None)  # './' here vs './praxen' there — by design
         if is_mirror:
             e.pop("version", None)  # required here (build.sh guard), absent there
     return e

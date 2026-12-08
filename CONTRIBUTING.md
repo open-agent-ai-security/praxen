@@ -158,10 +158,13 @@ Every PR gets an automated second set of eyes before human review:
 
 *(Maintainers.)* Releases are tag-driven: pushing a `v*` tag runs `release.yml`,
 which version-guards the tag against `PRAXEN_SPEC.md`, builds
-`praxen-<version>.zip`, and publishes the GitHub release. Fresh marketplace
-installs pull `main@HEAD`, so **`main` is the live release channel** — a
-regression that lands on `main` reaches new installers immediately, even without
-a tag.
+`praxen-<version>.zip`, and publishes the GitHub release. Since 2.0.0 the
+community catalog ([`open-agent-ai-security/plugins`](https://github.com/open-agent-ai-security/plugins))
+serves a **vendored payload** — a copy of each release in its `praxen/`
+directory — so **the payload PR in the plugins repo is the live release**:
+merging to `main` or pushing a tag does not reach catalog users. The one
+exception is legacy installs added from this repo's own marketplace mirror
+(`.claude-plugin/marketplace.json`), which still track `main@HEAD`.
 
 **Cutting a release**
 
@@ -170,17 +173,24 @@ a tag.
    guard) **and** the static `release-v<version>` badge in `README.md`
    (the 6-way unit guard in `tests/render/test_plugin_manifests.py`; remember
    to escape the SemVer `-` as `--`, e.g. `release-v1.0.0--rc.1-blue`) — plus
-   `CHANGELOG.md`; run `./build.sh` and `python3 tests/render/test_plugin_manifests.py`
+   `CHANGELOG.md` (replace `unreleased` with the release date — `bump_version.py`
+   does not touch the CHANGELOG); run `./build.sh` and `python3 tests/render/test_plugin_manifests.py`
    locally to confirm the version guards and the `guide/` docs-freshness check pass.
 2. Promote `dev → main` (merge commit, never squash), then fast-forward `dev`
    back up so `main` stays an ancestor of `dev`.
 3. Push the matching `v<version>` tag to fire `release.yml`.
-4. Verify the published release zip, then run the **post-tag plugin install
-   smoke** — a required step of every promotion. (It is deliberately *not* in
+4. **Ship the payload — this is the launch.** From a checkout of the tag, stage
+   it into a plugins checkout and open a PR there (code-owner review and the
+   `catalog` check are required):
+   `scripts/release/stage_plugin_payload.sh --force ../plugins/praxen`, then
+   `scripts/release/stage_plugin_payload.sh --check ../plugins/praxen` before
+   merging. Until it merges, catalog users stay on the previous release.
+5. Verify the published release zip, then run the **post-tag plugin install
+   smoke** after the payload PR merges — a required step of every promotion. (It is deliberately *not* in
    CI: the `claude` CLI is not run in GitHub Actions, so this stays a
    maintainer-run check, and the manifest schema is otherwise ungated.)
    - **Primary — the script:** `scripts/release/plugin-smoke.sh` (run after the
-     tag is pushed). It runs both real **Claude Code** journeys against throwaway
+     payload PR merges). It runs both real **Claude Code** journeys against throwaway
      scratch `$CLAUDE_CONFIG_DIR`s — a **clean install** from the GitHub
      marketplace and an **upgrade** from the prior tag — and asserts the
      resulting version, never touching your live install. Target/prior
@@ -201,16 +211,16 @@ a tag.
 
 **Rolling back a bad release**
 
-1. **Stop the bleed first.** Revert the offending change on `main` with a *new
-   forward commit* (e.g. `git revert`), then fast-forward `dev`. Because installs
-   track `main@HEAD`, the fix reaches new installers as soon as it lands — this,
-   not the tag, is what users actually pull.
+1. **Stop the bleed first.** Revert the payload PR in the plugins repo — that
+   is what catalog users pull. Then revert the offending change on `main` with a
+   *new forward commit* (e.g. `git revert`) and fast-forward `dev`, which also
+   covers legacy installs from this repo's mirror (they track `main@HEAD`).
 2. **Cut a hotfix patch.** Bump the PATCH version and tag `v<patched>` so a clean
    release artifact supersedes the bad one.
 3. **Retire the bad artifact.** Mark the bad GitHub release as a pre-release or
    delete it (`gh release delete v<bad>`), and delete the bad tag
    (`git push origin :refs/tags/v<bad>`) so nobody installs the unzipped build.
-   The marketplace re-points to the new `main@HEAD` automatically.
+   Stage the patched tag into the plugins repo (step 4 above) to ship it.
 4. Record the incident and the fix in `CHANGELOG.md`.
 
 **Never force-push `main` or `dev` to "undo" a release.** Once a tag is public, a
