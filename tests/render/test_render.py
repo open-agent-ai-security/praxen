@@ -1073,6 +1073,13 @@ def main():
              lambda d: d["raise_posture"]["categories"].pop())
     negative("rejects a weighted_overall that doesn't match the category sum",
              lambda d: d["raise_posture"].__setitem__("weighted_overall", 4.99))
+    # NaN passes every range comparison, so _number must reject it outright.
+    negative("rejects NaN weighted_overall",
+             lambda d: d["raise_posture"].__setitem__("weighted_overall",
+                                                      float("nan")))
+    negative("rejects NaN category weight",
+             lambda d: d["raise_posture"]["categories"][0].__setitem__(
+                 "weight", float("nan")))
     negative("rejects an escalation inconsistent with severity (Critical + log_only)",
              lambda d: d["findings"][0].__setitem__("escalation", "log_only"))
     negative("rejects a non-canonical owasp_llm code",

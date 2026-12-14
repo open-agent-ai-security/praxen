@@ -233,6 +233,12 @@ def _number(obj, key, path, *, minimum=None, maximum=None):
     if isinstance(val, bool) or not isinstance(val, (int, float)):
         _err(f"{path}.{key}", f"expected number, got {type(val).__name__}")
     val = float(val)
+    # NaN passes every range comparison below (all comparisons with NaN are
+    # false), so reject non-finite values explicitly. json.load accepts the
+    # NaN literal and float("nan") parses in the manifest, so this is the
+    # only gate before a NaN weighted_overall reaches the renderer.
+    if not math.isfinite(val):
+        _err(f"{path}.{key}", f"must be a finite number; got {val}")
     if minimum is not None and val < minimum - 1e-9:
         _err(f"{path}.{key}", f"must be >= {minimum}; got {val}")
     if maximum is not None and val > maximum + 1e-9:
